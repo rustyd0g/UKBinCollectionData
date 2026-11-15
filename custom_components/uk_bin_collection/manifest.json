@@ -9,7 +9,7 @@
     "integration_type": "service",
     "iot_class": "cloud_polling",
     "issue_tracker": "https://github.com/robbrad/UKBinCollectionData/issues",
-    "requirements": ["uk-bin-collection @ https://github.com/rustyd0g/UKBinCollectionData/archive/2798b821ad107ef5c5a763f703f453345f63fa5e.zip"],
-    "version": "0.173.5-dev.20261113",
+    "requirements": ["uk-bin-collection @ https://github.com/rustyd0g/UKBinCollectionData/archive/71d7cca9e604ca73d249ba783bcb0364b741d65f.zip"],
+    "version": "0.173.8-dev.20261115",
     "zeroconf": []
 }

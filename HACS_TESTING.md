@@ -7,9 +7,10 @@ into that PR.
 
 - Testing branch: `MidlothianCouncil-GranicusAPI-HA`
 - Fork: <https://github.com/rustyd0g/UKBinCollectionData>
-- Integration version: `0.173.5-dev.20261113`
-- Scraper package version: `0.173.5.dev20261113`
-- Pinned package/configuration source: `2798b821ad107ef5c5a763f703f453345f63fa5e`
+- Upstream base: `0.173.8` (`5e74ca1d0ecc32b6a717c5f390e6cf518e2d1f01`)
+- Integration version: `0.173.8-dev.20261115`
+- Scraper package version: `0.173.5.dev20261115`
+- Pinned package/configuration source: `71d7cca9e604ca73d249ba783bcb0364b741d65f`
 
 The integration manifest installs the scraper from a commit-pinned GitHub ZIP,
 not the normal PyPI release. This needs no Git executable in Home Assistant.
@@ -54,6 +55,8 @@ this pinned library version while testing.
    The entity must track the fork: using the official repository's entity
    cannot install a branch that exists only in the fork. A GitHub prerelease
    or a change to the default branch is not needed.
+   If HACS already records this branch name as installed, use the latest full
+   HA commit SHA instead, as described under **Refresh this test build**.
 7. Restart Home Assistant and allow its dependency installation to finish.
 8. If you already have a working UPRN-based Midlothian entry, it can keep
    using that UPRN. Otherwise add a new **UK Bin Collection Data (Midlothian
@@ -71,6 +74,25 @@ installation failures if the integration does not load.
 Only let one HACS repository manage `custom_components/uk_bin_collection`.
 Avoid installing an official update over the test build while testing.
 
+## HACS update prompts while testing
+
+Installing this branch once does not make HACS track its future commits.
+HACS can still offer the fork's normal master/release as an update. Accepting
+that update replaces the test integration. To dismiss the currently offered
+update without changing the installed code, use the fork's update entity:
+
+```yaml
+action: update.skip
+target:
+  entity_id: update.replace_with_fork_update_entity
+```
+
+Skipping hides only that offered version; a later master/release update can
+produce another prompt. Leave automatic updates off while testing. If you
+accidentally accept a normal update, reinstall this branch (or its latest
+full HA commit SHA) using `update.install`, then restart Home Assistant.
+Your existing UPRN-based configuration entry can stay in place.
+
 ## Return to the official integration
 
 Disable the separately named UPRN test entry, remove the fork installation
@@ -80,10 +102,11 @@ kept. If you did not keep an original entry and the official
 scraper still requires postcode/house number, add a new entry using those
 fields; the reconfiguration form cannot add them to a UPRN-only entry.
 
-The fork package deliberately uses a development version below `0.173.5`.
-It does not satisfy the official integration's `uk-bin-collection>=0.173.5`
-requirement, so Home Assistant will replace it with a stable PyPI package
-when you restore the official integration.
+Although this build includes upstream `0.173.8`, the fork package deliberately
+keeps a development version below `0.173.5`. It does not satisfy either the
+older official `uk-bin-collection>=0.173.5` requirement or the current
+`uk-bin-collection>=0.173.8` requirement, so Home Assistant will replace it
+with a stable PyPI package when you restore either official integration.
 
 ## Refresh this test build
 
@@ -95,7 +118,24 @@ For another test build:
 2. Give the test library a new development version and commit those changes.
 3. Point the manifest requirement and `INPUT_JSON_URL` at that source commit.
 4. Bump the integration's test version, update this document, and commit.
-5. Push the branch and repeat the HACS `update.install` action, then restart.
+5. Push the branch. Obtain the full 40-character SHA of the final HA commit
+   with `git rev-parse MidlothianCouncil-GranicusAPI-HA`, or copy it from that
+   branch's latest commit on GitHub.
+6. Install that final HA commit with the action below, then restart Home
+   Assistant. HACS may reject repeating the branch name when its recorded
+   installed version already equals that name; a new commit SHA identifies
+   the refreshed build explicitly.
+
+```yaml
+action: update.install
+target:
+  entity_id: update.replace_with_fork_update_entity
+data:
+  version: "REPLACE_WITH_FULL_40_CHARACTER_HA_COMMIT_SHA"
+```
+
+Use the final HA commit, not the earlier package/configuration source pin
+listed at the top of this document. The final commit includes the new pins.
 
 Do not create release tags merely to install this branch: the repository's
 normal tag workflow publishes packages to PyPI and builds Docker images.
@@ -104,4 +144,5 @@ normal tag workflow publishes packages to PyPI and builds Docker images.
 
 - [HACS custom repositories](https://www.hacs.xyz/docs/faq/custom_repositories/)
 - [HACS branch/commit installation](https://www.hacs.xyz/docs/use/entities/update/#install-action)
+- [Home Assistant skip-update action](https://www.home-assistant.io/actions/update.skip/)
 - [Home Assistant integration requirements](https://contributors.home-assistant.io/core/integrations/manifest/#requirements)
