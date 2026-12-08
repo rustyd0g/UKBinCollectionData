@@ -7,10 +7,10 @@ into that PR.
 
 - Testing branch: `MidlothianCouncil-GranicusAPI-HA`
 - Fork: <https://github.com/rustyd0g/UKBinCollectionData>
-- Upstream base: `0.173.8` (`5e74ca1d0ecc32b6a717c5f390e6cf518e2d1f01`)
-- Integration version: `0.173.8-dev.20261115`
-- Scraper package version: `0.173.5.dev20261115`
-- Pinned package/configuration source: `71d7cca9e604ca73d249ba783bcb0364b741d65f`
+- Upstream base: `0.173.9` (`d48bdba060fb4d9eae8572bf717932a67adffd94`)
+- Integration version: `0.173.9-dev.20261208`
+- Scraper package version: `0.173.5.dev20261208`
+- Pinned package/configuration source: `547c1ccc241de964ba326472ea792bce21a67d92`
 
 The integration manifest installs the scraper from a commit-pinned GitHub ZIP,
 not the normal PyPI release. This needs no Git executable in Home Assistant.
@@ -102,16 +102,19 @@ kept. If you did not keep an original entry and the official
 scraper still requires postcode/house number, add a new entry using those
 fields; the reconfiguration form cannot add them to a UPRN-only entry.
 
-Although this build includes upstream `0.173.8`, the fork package deliberately
+Although this build includes upstream `0.173.9`, the fork package deliberately
 keeps a development version below `0.173.5`. It does not satisfy either the
 older official `uk-bin-collection>=0.173.5` requirement or the current
-`uk-bin-collection>=0.173.8` requirement, so Home Assistant will replace it
+`uk-bin-collection>=0.173.9` requirement, so Home Assistant will replace it
 with a stable PyPI package when you restore either official integration.
 
 ## Refresh this test build
 
 The dependency and configuration URLs are immutable pins. Updating only the
 scraper file on this branch will not change the code Home Assistant installs.
+When merging upstream, retain this branch's UPRN/API scraper and configuration.
+Upstream's Selenium-only Midlothian address-matching tests do not apply to it
+and are omitted from this branch.
 For another test build:
 
 1. Bring the desired scraper changes onto this branch.

@@ -5,7 +5,7 @@ from datetime import timedelta
 from homeassistant.const import Platform
 
 # Keep the council setup fields aligned with the fork package pinned in manifest.json.
-INPUT_JSON_URL = "https://raw.githubusercontent.com/rustyd0g/UKBinCollectionData/71d7cca9e604ca73d249ba783bcb0364b741d65f/uk_bin_collection/tests/input.json"
+INPUT_JSON_URL = "https://raw.githubusercontent.com/rustyd0g/UKBinCollectionData/547c1ccc241de964ba326472ea792bce21a67d92/uk_bin_collection/tests/input.json"
 
 DEFAULT_NAME = "UK Bin Collection Data"
 
