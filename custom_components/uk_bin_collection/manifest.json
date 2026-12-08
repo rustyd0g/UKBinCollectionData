@@ -10,6 +10,6 @@
     "iot_class": "cloud_polling",
     "issue_tracker": "https://github.com/robbrad/UKBinCollectionData/issues",
     "requirements": ["uk-bin-collection @ https://github.com/rustyd0g/UKBinCollectionData/archive/547c1ccc241de964ba326472ea792bce21a67d92.zip"],
-    "version": "0.173.9-dev.20261208",
+    "version": "0.173.9.1",
     "zeroconf": []
 }

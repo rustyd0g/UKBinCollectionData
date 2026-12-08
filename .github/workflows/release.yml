@@ -7,6 +7,7 @@ on:
 
 jobs:
   release:
+    if: github.repository == 'robbrad/UKBinCollectionData'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -83,6 +84,7 @@ jobs:
           fi
 
   docker:
+    if: github.repository == 'robbrad/UKBinCollectionData'
     needs: release
     runs-on: ubuntu-latest
     steps:

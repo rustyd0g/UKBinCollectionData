@@ -8,7 +8,7 @@ into that PR.
 - Testing branch: `MidlothianCouncil-GranicusAPI-HA`
 - Fork: <https://github.com/rustyd0g/UKBinCollectionData>
 - Upstream base: `0.173.9` (`d48bdba060fb4d9eae8572bf717932a67adffd94`)
-- Integration version: `0.173.9-dev.20261208`
+- Integration version / fork release tag: `0.173.9.1`
 - Scraper package version: `0.173.5.dev20261208`
 - Pinned package/configuration source: `547c1ccc241de964ba326472ea792bce21a67d92`
 
@@ -16,6 +16,11 @@ The integration manifest installs the scraper from a commit-pinned GitHub ZIP,
 not the normal PyPI release. This needs no Git executable in Home Assistant.
 The council configuration URL uses the same commit, so Midlothian setup asks
 for a UPRN and does not require Selenium.
+
+The fourth integration version number identifies a custom build of the upstream
+release. Publish it as a normal GitHub Release on this fork and install that
+tag once: HACS then uses the release as its latest version instead of master.
+The scraper package has its own lower version for rollback, explained below.
 
 The integration domain remains `uk_bin_collection`. This replaces the code of
 an existing UK Bin Collection installation; it is not a second integration
@@ -37,8 +42,9 @@ this pinned library version while testing.
 4. In HACS, open **Custom repositories** and add
    `https://github.com/rustyd0g/UKBinCollectionData` as an **Integration**.
    Use the repository URL, not a `/tree/` branch URL.
-5. Download the fork. The initial download may use its normal master/release;
-   select the testing branch in the next step before restarting.
+5. Once the fork release is published, download version `0.173.9.1` from HACS.
+   If the initial download uses master or you already installed by commit,
+   select the release explicitly in the next step before restarting.
 6. Find the HACS update entity for the **rustyd0g fork**. In Home Assistant's
    **Developer tools > Actions**, call the following action, replacing the
    example entity ID with that actual update entity:
@@ -48,15 +54,16 @@ this pinned library version while testing.
    target:
      entity_id: update.replace_with_fork_update_entity
    data:
-     version: MidlothianCouncil-GranicusAPI-HA
+     version: "0.173.9.1"
    ```
 
-   HACS supports public branches and full commit SHAs through this action.
+   HACS supports release tags, public branches and full commit SHAs through
+   this action. The release must exist on GitHub; a Git tag alone does not
+   make HACS discover it as the latest version.
    The entity must track the fork: using the official repository's entity
-   cannot install a branch that exists only in the fork. A GitHub prerelease
-   or a change to the default branch is not needed.
-   If HACS already records this branch name as installed, use the latest full
-   HA commit SHA instead, as described under **Refresh this test build**.
+   cannot install a release that exists only in the fork. Publish this as a
+   normal release, with GitHub's prerelease option unchecked, so HACS can find
+   it without enabling beta updates. The fork's default branch can stay master.
 7. Restart Home Assistant and allow its dependency installation to finish.
 8. If you already have a working UPRN-based Midlothian entry, it can keep
    using that UPRN. Otherwise add a new **UK Bin Collection Data (Midlothian
@@ -74,12 +81,22 @@ installation failures if the integration does not load.
 Only let one HACS repository manage `custom_components/uk_bin_collection`.
 Avoid installing an official update over the test build while testing.
 
-## HACS update prompts while testing
+## HACS update prompts
 
-Installing this branch once does not make HACS track its future commits.
-HACS can still offer the fork's normal master/release as an update. Accepting
-that update replaces the test integration. To dismiss the currently offered
-update without changing the installed code, use the fork's update entity:
+After installing by the published tag, HACS should show `0.173.9.1` as both
+installed and latest. Moving master does not change that release. Publish a
+new custom release when another test build is ready; do not publish unrelated
+upstream releases on this fork, since HACS would offer those too.
+
+Publishing a release does not relabel an existing installation made by branch
+name or commit SHA. Install the tag once to make the versions match. If HACS
+still shows a master commit as latest, use **Redownload**, select the release,
+and check that HACS is tracking the fork and the release is published, not a
+draft or prerelease.
+
+For unreleased development commits, HACS can offer the published release (or
+master when the fork has no releases). To dismiss that particular offer
+without changing the installed code, use the fork's update entity:
 
 ```yaml
 action: update.skip
@@ -87,11 +104,10 @@ target:
   entity_id: update.replace_with_fork_update_entity
 ```
 
-Skipping hides only that offered version; a later master/release update can
-produce another prompt. Leave automatic updates off while testing. If you
-accidentally accept a normal update, reinstall this branch (or its latest
-full HA commit SHA) using `update.install`, then restart Home Assistant.
-Your existing UPRN-based configuration entry can stay in place.
+Skipping hides only that offered version; a later release can produce another
+prompt. Leave automatic updates off while testing. If you install the wrong
+build, reinstall the desired tag or full HA commit SHA using `update.install`,
+then restart Home Assistant. Your existing UPRN-based entry can stay in place.
 
 ## Return to the official integration
 
@@ -120,14 +136,15 @@ For another test build:
 1. Bring the desired scraper changes onto this branch.
 2. Give the test library a new development version and commit those changes.
 3. Point the manifest requirement and `INPUT_JSON_URL` at that source commit.
-4. Bump the integration's test version, update this document, and commit.
-5. Push the branch. Obtain the full 40-character SHA of the final HA commit
-   with `git rev-parse MidlothianCouncil-GranicusAPI-HA`, or copy it from that
-   branch's latest commit on GitHub.
-6. Install that final HA commit with the action below, then restart Home
-   Assistant. HACS may reject repeating the branch name when its recorded
-   installed version already equals that name; a new commit SHA identifies
-   the refreshed build explicitly.
+4. Bump the integration version (for example `0.173.9.2`), update this document,
+   and commit. Metadata-only releases can reuse an unchanged package pin.
+5. Publish the final HA commit as a fork release using the steps below. Install
+   that release tag from HACS, then restart Home Assistant.
+
+For an unreleased development build, push the branch, obtain its full
+40-character SHA with `git rev-parse MidlothianCouncil-GranicusAPI-HA`, and
+use the following action. HACS may reject repeating an already-installed
+branch name; a new commit SHA identifies the refreshed build explicitly.
 
 ```yaml
 action: update.install
@@ -140,12 +157,31 @@ data:
 Use the final HA commit, not the earlier package/configuration source pin
 listed at the top of this document. The final commit includes the new pins.
 
-Do not create release tags merely to install this branch: the repository's
-normal tag workflow publishes packages to PyPI and builds Docker images.
+## Publish a fork release
+
+The release tag must point to the final HA commit, whose manifest version must
+match the tag. For this build, the tag is `0.173.9.1`. Once the local tag exists,
+push only this branch and tag:
+
+```bash
+git push origin MidlothianCouncil-GranicusAPI-HA 0.173.9.1
+```
+
+Create a [GitHub Release](https://github.com/rustyd0g/UKBinCollectionData/releases/new)
+from that existing tag. Use a title such as **Midlothian HACS 0.173.9.1**, leave
+**Set as a pre-release** unchecked, and publish it as the latest release.
+No uploaded ZIP asset is required; HACS uses the tagged repository contents.
+A tag without a published GitHub Release is not enough for update discovery.
+
+The existing PyPI and Docker release jobs are restricted to the upstream
+`robbrad/UKBinCollectionData` repository on this branch. Keep that guard when
+merging future updates. The fork's upstream release workflow can stay disabled;
+publishing the fork release manually does not require enabling it.
 
 ## References
 
 - [HACS custom repositories](https://www.hacs.xyz/docs/faq/custom_repositories/)
+- [HACS release discovery](https://www.hacs.xyz/docs/publish/integration/#github-releases-optional)
 - [HACS branch/commit installation](https://www.hacs.xyz/docs/use/entities/update/#install-action)
 - [Home Assistant skip-update action](https://www.home-assistant.io/actions/update.skip/)
 - [Home Assistant integration requirements](https://contributors.home-assistant.io/core/integrations/manifest/#requirements)
